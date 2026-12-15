@@ -80,3 +80,6 @@ A relatively simple wheel of names app using Python and <a href="https://github.
 # Attributions
 <a href="https://commons.wikimedia.org/wiki/File:Windows_10_File_Explorer_icon.png">Microsoft</a>, Public domain, via Wikimedia Commons <p>
 <a href="https://www.flaticon.com/free-icons/import" title="import icons">Import icons created by Dixit Lakhani_02 - Flaticon</a>
+
+# AI Disclosure
+I (Snakyboopface-Tori) used NO generative ai during the process of planning, developing, debugging, optimizing, publishing, or any other stage of the creation of this program.
