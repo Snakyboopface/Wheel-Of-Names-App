@@ -8,7 +8,6 @@ Wheel of names game.
 
 # Imports
 import customtkinter as tk
-import sys
 import random
 import math
 import screeninfo
