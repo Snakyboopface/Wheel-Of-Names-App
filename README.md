@@ -72,9 +72,9 @@ A relatively simple wheel of names app using Python and CustomTkinter.
         - **`Open_explorer`** The path to the "Open file explorer" icon.
         - **`Import`** The path to the "Import" icon.
 ## Known Issues
-- Import button in main window not auto-updating correctly
+- Import button in main window not auto-updating correctly. <p>
       - **Fix** Hover over the button the force it to update.
-- Popup windows "snapping" back to previous positions/scales when attempting to move/scale them
+- Popup windows "snapping" back to previous positions/scales when attempting to move/scale them. <p>
       - **Fix** No known solution atm, if you find out please lmk or update this yourself.
 
 ## Attributions
