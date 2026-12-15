@@ -1,2 +1,71 @@
 # Wheel-Of-Names-App
 A relatively simple wheel of names app using Python and CustomTkinter.
+
+## Settings
+- **`Background`** The background colour of the main window.
+- **`Prompt_remove_option`** Whether or not to prompt for the removal of the chosen option **<ins>_IMPORTANT:_</ins> Will not prompt if `Auto_remove_option` is `true`**.
+- **`Auto_remove_option`** Whether of not to auto remove the chosen option.
+- **`Spin`** Settings for controlling the spin of the wheel.
+    - **`Duration`** The duration of the spin.
+    - **`Randomness_scale`** Scales the randomness applied to the duration and speed of the spin _`(1 = a randomness multiplier of 2, 2 = a randomness multiplier of 4, etc)`_.
+    - **`Speed_scale`** Scales the speed of the spin.
+ 
+- **`Buttons`** Settings for controlling the buttons.
+    - **`Text_size`** The size of the text on buttons.
+    - **`Scale`** The scale of the buttons.
+    - **`Height`** The height of buttons **<ins>_IMPORTANT:_</ins> Does not apply to all buttons**.
+    - **`Width`** The width of buttons **<ins>_IMPORTANT:_</ins> Does not apply to all buttons**.
+    - **`Colour`** Fill colour of the the buttons.
+ 
+- **`Option_editor`** Settings for controlling the options editor.
+    - **`Box`** Settings for controlling the textbox of the options editor.
+      - **`Border_width`** The width of the outline of the textbox.
+      - **`Border_colour`** The colour of the textbox outline.
+      - **`Foreground_colour`** The fill colour of the textbox.
+     
+    - **`Label`** Settings for controlling the label of the options editor.
+        - **`Text`** The text string of the label.
+        - **`Size`** The size of the label.
+        - **`Colour`** The colour of the label text.
+     
+    - **`Text`** Settings for controlling the input text of the textbox.
+        - **`Size`** The size of the text in the textbox.
+        - **`Colour`** The colour of the text in the textbox.
+     
+- **`Wheel`** Settings for controlling the wheel.
+    - **`Radius`** The radius of the wheel.
+    - **`Scale`** The scale of the wheel.
+    - **`Shift_x`** Allows for shifting the wheel along the X axis.
+    - **`Shift_y`** Allows for shifting the wheel along the Y axis.
+    - **`Text`** Settings for controlling the text on the wheel.
+        - **`Size`** The size of the text on the wheel.
+        - **`Colour`** The colour of the text on the wheel.
+        - **`Radius_scale`** Allows for adjusting the radius of the text on the wheel.
+     
+- **`Pointer`** Settings for controlling the pointer.
+    - **`Colour`** The colour of the pointer.
+    - **`Relative_coordinates`** Settings for controlling the coordinates of the pointer relative to the window.
+        - **`Point_1`** The coordinates of the first point.
+        - **`Point_2`** The coordinates of the second point.
+        - **`Point_3`** The coordinates of the third point.
+     
+    - **`Outline`** Settings for controlling the outline of the pointer.
+        - **`Scale`** The scale of the pointer outline.
+        - **`Shift_x`** Allows for shifting the pointer outline along the X axis **<ins>_IMPORTANT:_</ins> Is NOT absolute values. Values are relative to the window**
+     
+    - **`Hotkeys`** Settings for controlling the hotkeys.
+        - **`Spin`** The hotkey for spinning the wheel.
+        - **`Reload`** The hotkey for reloading the app  **<ins>_IMPORTANT:_</ins> Unlike the auto-update, using this hotkey will force certain widgets to re-draw which may cause flickering**
+     
+- **`Auto_updates`** Settings for controlling auto-updates.
+    - **`When_not_focused`** Whether or not to update when the app is in focus or not.
+    - **`Main`** The time in ms between each auto-update.
+    - **`Wheel_spin`** The time in ms between each spin of the wheel.
+ 
+- **`Paths`** Settings for controlling the paths for the app.
+    - **`Options`** The path for where to read and store the options.
+    - **`Output`** The path for where to write the selected option.
+    - **`Icons`** Settings for controlling the paths for icons.
+        - **`Window`** The path to the window icon.
+        - **`Open_explorer`** The path to the "Open file explorer" icon.
+        - **`Import`** The path to the "Import" icon.
