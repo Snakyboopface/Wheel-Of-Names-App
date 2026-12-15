@@ -2,6 +2,8 @@
 A relatively simple wheel of names app using Python and CustomTkinter.
 
 ## Settings
+**<ins>_Settings Path_</ins>** If using the exe, the settings will be in in *"`app_path`\\_internal\\Data\\Wheel_settings.json"*
+
 - **`Background`** The background colour of the main window.
 - **`Prompt_remove_option`** Whether or not to prompt for the removal of the chosen option **<ins>_IMPORTANT:_</ins> Will not prompt if `Auto_remove_option` is `true`**.
 - **`Auto_remove_option`** Whether of not to auto remove the chosen option.
