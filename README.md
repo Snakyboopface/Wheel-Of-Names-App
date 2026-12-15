@@ -71,6 +71,11 @@ A relatively simple wheel of names app using Python and CustomTkinter.
         - **`Window`** The path to the window icon.
         - **`Open_explorer`** The path to the "Open file explorer" icon.
         - **`Import`** The path to the "Import" icon.
+## Known Issues
+- Import button in main window not auto-updating correctly
+      - **Fix** Hover over the button the force it to update.
+- Popup windows "snapping" back to previous positions/scales when attempting to move/scale them
+      - **Fix** No known solution atm, if you find out please lmk or update this yourself.
 
 ## Attributions
 <a href="https://commons.wikimedia.org/wiki/File:Windows_10_File_Explorer_icon.png">Microsoft</a>, Public domain, via Wikimedia Commons <p>
