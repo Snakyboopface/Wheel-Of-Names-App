@@ -69,3 +69,7 @@ A relatively simple wheel of names app using Python and CustomTkinter.
         - **`Window`** The path to the window icon.
         - **`Open_explorer`** The path to the "Open file explorer" icon.
         - **`Import`** The path to the "Import" icon.
+
+## Attributions
+<a href="https://commons.wikimedia.org/wiki/File:Windows_10_File_Explorer_icon.png">Microsoft</a>, Public domain, via Wikimedia Commons <p>
+<a href="https://www.flaticon.com/free-icons/import" title="import icons">Import icons created by Dixit Lakhani_02 - Flaticon</a>
