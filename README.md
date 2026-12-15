@@ -77,6 +77,6 @@ A relatively simple wheel of names app using Python and CustomTkinter.
 - Popup windows "snapping" back to previous positions/scales when attempting to move/scale them. <p>
       - **Fix** No known solution atm, if you find out please lmk or update this yourself.
 
-## Attributions
+# Attributions
 <a href="https://commons.wikimedia.org/wiki/File:Windows_10_File_Explorer_icon.png">Microsoft</a>, Public domain, via Wikimedia Commons <p>
 <a href="https://www.flaticon.com/free-icons/import" title="import icons">Import icons created by Dixit Lakhani_02 - Flaticon</a>
