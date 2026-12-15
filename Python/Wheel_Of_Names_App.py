@@ -15,7 +15,6 @@ import screeninfo
 import PIL.Image
 import PIL.ImageOps
 import typing
-from easygui import boolbox
 
 from GlobalVariables import *
 from GlobalFunctions import *
