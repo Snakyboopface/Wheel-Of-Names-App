@@ -1,5 +1,5 @@
 # Wheel-Of-Names-App
-A relatively simple wheel of names app using Python and CustomTkinter.
+A relatively simple wheel of names app using Python and <a href="https://github.com/tomschimansky/customtkinter">CustomTkinter</a>.
 
 ## Settings
 **<ins>_Settings Path_</ins>** If using the exe, the settings will be in in *"`app_path`\\_internal\\Data\\Wheel_settings.json"*
