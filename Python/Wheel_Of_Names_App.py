@@ -8,33 +8,31 @@ Wheel of names game.
 
 # Imports
 import customtkinter as tk
+import sys
 import random
 import math
 import screeninfo
 import PIL.Image
 import PIL.ImageOps
 import typing
+from easygui import boolbox
 
-from Globals import *
-
+from GlobalVariables import *
+from GlobalFunctions import *
 from Options import *
+from BoolBox import *
 import Import_Options
 
+global default_settings_path
+default_settings_path = [readFromFile(settings_path_save).replace("//", app_path)]
 
-def rgbToHex(r= 255, g= 255, b= 255):
-    '''
-    Convert RGB values to HEX
-    '''
-    return "#%02x%02x%02x" % (r, g, b)
-
-def randomRGB(min_r: int= 70, min_g: int= 70, min_b:int= 70, max_r:int= 255, max_b= 255, max_g= 255):
-    '''
-    Generate random RGB valye
-    '''
-    r = random.randint(min_r, max_r)
-    g = random.randint(min_g, max_b)
-    b = random.randint(min_b, max_g)
-    return rgbToHex(r, g, b)
+def closeApp(*roots: tk.CTk):
+    for r in roots:
+        try:
+            r.destroy()
+        except:
+            continue
+    quit()
 
 def setOptions(newOptions, oldOptions: Options= None, start_angle: int= None, end_angle: int= None) -> Options:
     '''
@@ -88,139 +86,49 @@ def setOptions(newOptions, oldOptions: Options= None, start_angle: int= None, en
 def relativeOffset(offset: float | int, scale: float | int) -> float:
     return (offset / scale)
 
-class boolBox:
-    '''
-    Boolean box object
-    '''
-    def __init__(self, settings:dict, title:str= "BoolBox", 
-                 text:str = "", format_map:dict[str, typing.Any]= None, yes:str = "Yes", no:str = "No", 
-                 width:int= 100, height:int= 100, x:int= 0, y:int= 0, closeOnClick= True, 
-                 onNo:typing.Union[typing.Callable[[typing.Any], typing.Any], None]= [None, None], 
-                 onYes:typing.Union[typing.Callable[[typing.Any], typing.Any], None]= [None, None]):
-        
-        self.options = options
-        self.settings = settings
-        self.title = title
+def loadSettings(settings_path: str= None) -> dict:
+    cur_settings_path = settings_path or readFromFile(settings_path_save.replace("//", app_path))
+    settings = default_settings
+    # Checks if settings exist
+    if os.path.isfile(cur_settings_path):
+        settings = loadJson(cur_settings_path)
+    else:
+        # If settings path doesn't exist
+        cur_settings_path = promptForNewSettings(root)
+        settings = loadSettings(settings_path= cur_settings_path)
+        default_settings_path[0] = cur_settings_path
+    return settings
 
-        self.format_map = format_map
+def promptForNewSettings(root: tk.CTk):
+    settings = default_settings
+    root.iconbitmap(settings["Paths"]["Icons"]["Window"].replace("//", app_path))
 
-        if format_map is not None:
-            self.text = self.__formatText(text)
+    # Prompt user for new settings location
+    message = boolBox(settings, "Something went wrong", "Failed to load settings. Load your own settings or let the app create a new settings file?",
+                      wrap_buffer= 100, width= 275, height= 175, x= int(screen_width // 2), y= int(screen_height // 2),
+                      yes= "Continue", no= "Close", onNo= [saveJson, [default_settings_path[0], default_settings]]
+                      )
+
+    message.draw()
+    root.wait_window(message.root)
+    new_settings_path= None
+
+    if message.lastClicked != "no":
+        message.root.destroy()
+        get_settings_path= tk.filedialog.askopenfilename(filetypes= [("json", ".json")], title= "Load settings", 
+                                                        initialdir= app_path)
+        if os.path.exists(get_settings_path):
+            if os.path.isfile(get_settings_path):
+                new_settings_path = get_settings_path
+            elif os.path.isdir(get_settings_path):
+                new_settings_path = f"{get_settings_path}\\Wheel_settings.json"
         else:
-            self.text = text
+            new_settings_path = promptForNewSettings(root)
+        writeToFile(f"{app_path}\\settings_path.txt", new_settings_path)
+    else:
+        new_settings_path = default_settings_path[0]
+    return new_settings_path
 
-
-        self.yes = yes
-        self.no = no
-
-        self.width = int(width * self.settings["Popups"]["Window_scale"]["x"])
-        self.height = int(height * self.settings["Popups"]["Window_scale"]["y"])
-        self.x = x
-        self.y = y
-
-        self.closeOnClick = closeOnClick
-        self.onNo = onNo
-        self.onYes = onYes
-
-        self.lastClicked = None
-
-        self.root = tk.CTkToplevel
-
-    def update(self, settings: dict= None, title:str= "BoolBox", 
-               text:str = "", format_map:dict[str, typing.Any]= None, yes:str = "Yes", no:str = "No", 
-               width:int= None, height:int= None, x:int= None, y:int= None, closeOnClick= True, 
-               onNo: typing.Union[typing.Callable[[typing.Any], typing.Any], None]= [None, None], 
-               onYes: typing.Union[typing.Callable[[typing.Any], typing.Any], None]= [None, None]):
-        
-        self.settings = settings or self.settings
-        self.title = title
-
-        self.format_map = format_map or self.format_map
-
-        self.text = self.__formatText(text or self.text)
-
-        self.no = no or self.no
-        self.yes = yes or self.yes
-        if width is not None:
-            self.width = int(width * self.settings["Popups"]["Window_scale"]["x"])
-        else: 
-            self.width = self.width
-
-        if height is not None:
-            self.height = int(height * self.settings["Popups"]["Window_scale"]["y"])
-        else:
-            self.height = self.height
-
-        self.x = x or self.x
-        self.y = y or self.y
-        self.closeOnClick = closeOnClick or self.closeOnClick
-        self.onNo = onNo or self.onNo
-        self.onYes = onYes or self.onYes
-
-        try:
-            self.root.destroy()
-        except:
-            pass
-        else:
-            self.draw()
-
-    def __formatText(self, text: str):
-        formatted_text = text
-        for k in list(self.format_map.keys):
-            formatted_text = formatted_text.replace("{" + k + "}", self.format_map[k])
-        return formatted_text
-
-    def noCommand(self):
-        self.lastClicked = "no"
-        if self.onNo[0] is not None:
-            if len(self.onNo) > 1:
-                self.onNo(*self.onNo[1])
-            else:
-                self.onNo[0]()
-        if self.closeOnClick:
-            self.root.destroy()
-        return False
-
-    def yesCommand(self):
-        self.lastClicked = "yes"
-        if self.onYes[0] is not None:
-            if len(self.onYes) > 1:
-                self.onYes(*self.onYes[1])
-            else:
-                self.onYes[0]()
-        if self.closeOnClick:
-            self.root.destroy()
-        return True
-
-    def draw(self):
-        self.root = self.root()
-
-        self.root.iconbitmap(self.settings["Paths"]["Icons"]["Window"].replace("//", app_path))
-
-        self.root.wm_title(self.title)
-        self.label = tk.CTkLabel(self.root, text= self.text, 
-                                 font= ("arial", self.settings["Buttons"]["Text_size"] + 5), 
-                                 wraplength= self.root.winfo_width()-20)
-        self.label.pack()
-
-        self.yes_button = tk.CTkButton(self.root, text= self.yes, 
-                                       font= ("arial", self.settings["Buttons"]["Text_size"]), 
-                                       command= self.yesCommand, fg_color= rgbToHex(*self.settings["Buttons"]["Colour"]),
-                                       hover_color= RGBtoHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)))
-        self.yes_button.place_configure(in_= self.root, anchor= "e", relx= 0.5, rely= 0.85, relwidth= 0.4)
-
-        self.no_button = tk.CTkButton(self.root,  text= self.no, 
-                                      font= ("arial", self.settings["Buttons"]["Text_size"]), 
-                                      command= self.noCommand, fg_color= rgbToHex(*self.settings["Buttons"]["Colour"]),
-                                      hover_color= RGBtoHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)))
-        self.no_button.place_configure(in_= self.root, anchor= "w", relx= 0.5, rely= 0.85, relwidth= 0.4)
-
-        geometry = f"{self.width}x{self.height}+{self.x}+{self.y}"
-        self.root.geometry(geometry)
-
-        self.no_button._on_release(self.noCommand)
-        self.yes_button._on_release(self.yesCommand)
-        
 class Pointer:
     '''
     Pointer object.
@@ -293,7 +201,7 @@ class Pointer:
         self.pointer_index = self.canvas.create_polygon(center_x/relx1 + shift_x, center_y/rely1 + shift_y, 
                                    center_x*relx2 + shift_x, center_y*rely2 + shift_y, 
                                    center_x*relx3 + shift_x, center_y/rely3 + shift_y, 
-                                   fill= RGBtoHex(*self.settings["Pointer"]["Colour"]), tags= ["wheel", "pointer"])
+                                   fill= rgbToHex(*self.settings["Pointer"]["Colour"]), tags= ["wheel", "pointer"])
 
 class Wheel:
     '''
@@ -390,52 +298,6 @@ class Wheel:
         closest_option = self.options.getFromMinAngle(closest_angle)
         closest_text = closest_option.name
 
-        '''for id in self.text_options:
-            text_option_coords = self.canvas.coords(id)
-
-
-            option_range = self.options.getFromName(self.canvas.itemcget(id, "text")).angle_range
-            print(option_range, f"angle range for {self.canvas.itemcget(id, 'text')}")
-
-            print(text_option_coords, "text_option_coords")
-
-            # Make sure that the text option is on the correct side of the wheel
-            if text_option_coords[0] > wheel_center[0]:
-
-                # Create a bounding box around the option
-                option_dimensions = [(text_option_coords[0], 
-                                        text_option_coords[1] + angle_range//2), 
-                                    (text_option_coords[0], 
-                                        text_option_coords[1] - angle_range//2), 
-                                    wheel_center]
-                
-                text_option_dimensions = self.boundingBox(wheel_center, option_dimensions)
-
-                self.options.get(0).angle_range
-
-                # self.options.getFromName(self.canvas.itemcget(i, "text")).colour_hex 
-                if self.canvas.itemcget(id, "text") == "1":
-                    print("Draw BBox")
-                    pprint.pprint(text_option_dimensions)
-                    pprint.pprint(option_dimensions)
-                    self.drawBoundingBox(text_option_dimensions)
-
-                #self.canvas.create_aa_circle(self.getCenterOfPoints(text_option_dimensions["points"]))
-                #if (pointer_coords[1] - angle_range/2) >= text_option_coords[1] <= (pointer_coords[1] + angle_range/2):
-                if self.isPointInYRange(pointer_tip, (text_option_dimensions["min"][1], text_option_dimensions["max"][1])):
-                    #if self.isPointInXRange((text_option_dimensions["min"][0], text_option_dimensions["max"][0]), pointer_tip):
-                    print("Is in box")
-                    pprint.pprint((pointer_tip, text_option_dimensions))
-                    closest_x = text_option_coords[0]
-                    closest = id
-                    closest_text = self.canvas.itemcget(id, "text")
-                    closest_option = self.options.getFromName(closest_text)
-
-                    print()
-                    print(round(text_option_coords[1], 4), (pointer_tip[1] + angle_range // 2), "finding closest")
-                    print(closest_x, closest, f"'{closest_text}'", closest_option, "closest_x, closest, closest_text, closest_option")
-                    break'''
-
         #selection_index = (self.options.getIndexFromAngle((angle)%360))
         selection_index = int(self.options.getIndexFromName(closest_text))
         self.spin_end_angle = self.options.get(selection_index).angle_range["min"]
@@ -506,7 +368,7 @@ class Wheel:
             #text_option = self.canvas.create_text(x, y, text=option.name, font=("Arial", self.settings["Text"]["Wheel_size"]), fill="black", tags=["wheel", option, "text", f"{option}_text"])
             text_option = self.canvas.create_text(x, y, text=option.name, 
                                                   font=("Arial", -self.settings["Wheel"]["Text"]["Size"]), 
-                                                  fill= RGBtoHex(*self.settings["Wheel"]["Text"]["Colour"]), 
+                                                  fill= rgbToHex(*self.settings["Wheel"]["Text"]["Colour"]), 
                                                   tags=["wheel", option, option.name, "text", f"{option}_text"])
 
 
@@ -780,7 +642,7 @@ class SpinningWheel():
         self.spin_button = tk.CTkButton(self.canvas, text="Spin the Wheel", font= ("Arial", self.settings["Buttons"]["Text_size"]), 
                                         corner_radius= 10, command=self.spinFromButton, 
                                         fg_color= rgbToHex(*self.settings["Buttons"]["Colour"]),
-                                        hover_color= RGBtoHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)))
+                                        hover_color= rgbToHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)))
         self.spin_button.place(in_ = self.canvas, anchor= 'center', 
                                relx= 0.5 + relativeOffset(self.optionsBox.textBox._current_width, self.screen_width), rely= 0.85, 
                                relheight= 0.05 * self.settings["Buttons"]["Scale"], 
@@ -798,7 +660,7 @@ class SpinningWheel():
         
         self.importButton = tk.CTkButton(self.canvas, text= "", image= self.importImage, font= ("Arial", self.settings["Buttons"]["Text_size"]), 
                                         corner_radius= 10, fg_color= rgbToHex(*self.settings["Buttons"]["Colour"]),
-                                        hover_color= RGBtoHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)),
+                                        hover_color= rgbToHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)),
                                         command= self.importOptions)
         self.importButton.place_configure(in_= self.canvas, anchor= "ne", relx= 0.99, rely= 0.01, 
                                           relheight= 0.05 * self.settings["Buttons"]["Scale"], 
@@ -807,6 +669,9 @@ class SpinningWheel():
         self.importOptionsWindow: Import_Options.ImportOptions= None
 
         self.widgets.append(self.importButton)
+
+        self.bboxToRemove = boolBox(self.settings, height= self.screen_height//10, width= self.screen_width//7,
+                            x= self.screen_width // 2, y= self.screen_height//2)
 
         self.isUpdating = False
 
@@ -848,7 +713,6 @@ class SpinningWheel():
 
     def importOptions(self, *args):
         if self.importOptionsWindow is not None:
-            print(self.importOptionsWindow.isRootDrawn)
             if self.importOptionsWindow.isRootDrawn:
                 self.importOptionsWindow.root.focus_force()
             else:
@@ -888,7 +752,6 @@ class SpinningWheel():
             self.update(update_options= False)
         
     def updateSettings(self, event= None):
-
         # Checks if in focus or if should update when not in focus
         current_focus = self.root.focus_get()
         if current_focus not in [".", None] or self.settings["Auto_updates"]["When_not_focused"] is True:
@@ -897,7 +760,7 @@ class SpinningWheel():
 
             # Prevents crashes when trying to update when settings are being updated
             try:
-                new_settings = loadJson(settings_path)
+                new_settings = loadSettings()
             except:
                 new_settings = old_settings
 
@@ -912,7 +775,7 @@ class SpinningWheel():
                 # update buttons
                 if old_settings["Buttons"] != self.settings["Buttons"]:
                     self.spin_button._fg_color = rgbToHex(*self.settings["Buttons"]["Colour"])
-                    self.spin_button._hover_color = RGBtoHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75))
+                    self.spin_button._hover_color = rgbToHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75))
                     self.spin_button.configure(height=self.settings["Buttons"]["Height"], width=self.settings["Buttons"]["Width"], 
                                                font= ("Arial", self.settings["Buttons"]["Text_size"]))
 
@@ -924,7 +787,7 @@ class SpinningWheel():
                             self.importImage = tk.CTkImage(self.importIconDark)
 
                     self.importButton._fg_color = rgbToHex(*self.settings["Buttons"]["Colour"])
-                    self.importButton._hover_color = RGBtoHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75))
+                    self.importButton._hover_color = rgbToHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75))
                     self.importButton.configure()
                     self.importButton.place_configure(in_= self.canvas, anchor= "ne", 
                                                       relx= 0.99, rely= 0.01, 
@@ -961,7 +824,7 @@ class SpinningWheel():
             self.optionsBox.update(options= self.options, autoConfig= auto_config, redraw= force_redraw)
 
             # Update watermark
-            self.water_mark.configure(bg_color= RGBtoHex(*self.settings["Background_colour"]))
+            self.water_mark.configure(bg_color= rgbToHex(*self.settings["Background_colour"]))
 
             # Update icon
             self.root.iconbitmap(self.settings["Paths"]["Icons"]["Window"].replace("//", app_path))
@@ -999,12 +862,13 @@ class SpinningWheel():
     
     def ask_question(self, func, q_input):
         # Show the popup dialog with a question
-        response = boolBox(self.settings, height= self.screen_height//10, width= self.screen_width//7,
-                            x= self.screen_width // 2, y= self.screen_height//2, text= q_input)
-        response.onYes = [func]
-        response.draw()
+        if self.bboxToRemove.isRootDrawn:
+            self.bboxToRemove.newRoot()
+        self.bboxToRemove.text = q_input
+        self.bboxToRemove.onYes = [func]
+        self.bboxToRemove.draw()
         self.canvas.update()
-        response.root.focus_force()
+        self.bboxToRemove.root.focus_force()
 
     def finalize_spin(self):
         selection_i = self.wheel.selection_index
@@ -1043,12 +907,12 @@ if __name__ == "__main__":
 
     root.title("Spin Wheel")
 
-    settings = loadJson(settings_path)
-
+    settings = loadSettings()
+    
     options = loadJson(settings["Paths"]["Options"].replace("//", app_path))
 
     icon_path = settings["Paths"]["Icons"]["Window"].replace("//", app_path)
     root.iconbitmap(icon_path)
-    
+
     wheel = SpinningWheel(root, options, settings)
     root.mainloop()

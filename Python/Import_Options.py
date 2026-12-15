@@ -12,13 +12,14 @@ import PIL.Image
 import typing
 
 from Options import *
-from Globals import *
+from GlobalVariables import *
+from GlobalFunctions import *
 
 class ImportOptions:
-    def __init__(self, settings: dict, title: str= "Import Options", 
+    def __init__(self, settings: dict, title: str= "Import Options", import_label: str= "Import", cancel_label: str= "Cancel",
                  width: int= 100, height: int= 100, 
                  x: int= 0, y: int= 0, 
-                 onImport: list[typing.Callable[[typing.Any], typing.Any], typing.Any]= None):
+                 onImport: dict[str, typing.Callable[[typing.Any], typing.Any] | list | dict]= None):
         self.settings = settings
 
         self.title = title
@@ -31,7 +32,10 @@ class ImportOptions:
 
         self.path = ""
 
-        self.onImport = onImport
+        self.onImport: dict[str, typing.Callable[[typing.Any], typing.Any] | list | dict] = onImport
+
+        self.import_label = import_label
+        self.cancel_label = cancel_label
 
         # Root
         self.isRootDrawn = False
@@ -64,24 +68,24 @@ class ImportOptions:
         if self.isImportButtonDrawn:
             self.isImportButtonDrawn = self.deleteButton(self.importButton)
         self.isImportButtonDrawn = True
-        return tk.CTkButton(self.root, corner_radius= 10, fg_color= RGBtoHex(*self.settings["Buttons"]["Colour"]), 
-                            hover_color= RGBtoHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)),
-                            text= "Import", font= ("arial", self.settings["Buttons"]["Text_size"]), command= self.importCommand)
+        return tk.CTkButton(self.root, corner_radius= 10, fg_color= rgbToHex(*self.settings["Buttons"]["Colour"]), 
+                            hover_color= rgbToHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)),
+                            text= self.import_label, font= ("arial", self.settings["Buttons"]["Text_size"]), command= self.importCommand)
 
     def createCancelButton(self):
         if self.isCancelButtonDrawn:
             self.isCancelButtonDrawn = self.deleteButton(self.cancelButton)
         self.isCancelButtonDrawn = True
-        return tk.CTkButton(self.root, corner_radius= 10, fg_color= RGBtoHex(*self.settings["Buttons"]["Colour"]), 
-                            hover_color= RGBtoHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)),
-                            text= "Cancel", font= ("arial", self.settings["Buttons"]["Text_size"]), command= self.cancelCommand)
+        return tk.CTkButton(self.root, corner_radius= 10, fg_color= rgbToHex(*self.settings["Buttons"]["Colour"]), 
+                            hover_color= rgbToHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)),
+                            text= self.cancel_label, font= ("arial", self.settings["Buttons"]["Text_size"]), command= self.cancelCommand)
         
     def createExplorerButton(self):
         if self.isExplorerButtonDrawn:
             self.isExplorerButtonDrawn = self.deleteButton(self.explorerButton)
         self.isExplorerButtonDrawn = True
-        return tk.CTkButton(self.root, corner_radius= 10, fg_color= RGBtoHex(*self.settings["Buttons"]["Colour"]), 
-                            hover_color= RGBtoHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)),
+        return tk.CTkButton(self.root, corner_radius= 10, fg_color= rgbToHex(*self.settings["Buttons"]["Colour"]), 
+                            hover_color= rgbToHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)),
                             image= self.explorerIcon, text= "", command= self.fromExplorer)
 
     def importCommand(self, *args):
@@ -123,26 +127,6 @@ class ImportOptions:
         self.isRootDrawn = False
         self.isEntryDrawn = False
 
-    def update(self, settings: dict= None, title: str= None, width: int= None, height: int= None, x: int= None, y: int= None):
-        self.settings = settings or self.settings
-
-        self.title = title or self.title
-
-        if width is not None:
-            self.width = int(width * self.settings['Popups']['Window_scale']['x'] * 1.15)
-        else:
-            self.width = self.width
-
-        if self.height is not None:
-            self.height = int(height * self.settings['Popups']['Window_scale']['y'] * 1.15)
-        else:
-            self.height = self.height
-
-        self.x = x or self.x
-        self.y = y or self.y
-
-        self.explorerIcon = tk.CTkImage(PIL.Image.open(self.settings["Paths"]["Icons"]["Open_explorer"].replace("//", app_path)))
-
     def draw(self):
         if self.root is None:
             self.root = tk.CTkToplevel()
@@ -160,9 +144,9 @@ class ImportOptions:
         geometry = f"{int(self.width)}x{int(self.height)}+{self.x}+{self.y}"
         self.root.geometry(geometry)
 
-        self.entryBox.configure(fg_color= RGBtoHex(*self.settings["Option_editor"]["Box"]["Foreground_colour"]),
+        self.entryBox.configure(fg_color= rgbToHex(*self.settings["Option_editor"]["Box"]["Foreground_colour"]),
                          border_width= self.settings["Option_editor"]["Box"]["Border_width"], 
-                         border_color= RGBtoHex(*self.settings["Option_editor"]["Box"]["Border_colour"]), 
+                         border_color= rgbToHex(*self.settings["Option_editor"]["Box"]["Border_colour"]), 
                          font= ("TkFixedFont", int(self.settings["Option_editor"]["Text"]["Size"] // 1.5)))
 
         self.entryBox.place_configure(in_= self.root, anchor= "center", relx= 0.43, rely= 0.4, relwidth= 0.8, relheight= 0.25)

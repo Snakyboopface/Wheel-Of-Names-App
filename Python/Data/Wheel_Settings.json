@@ -1,5 +1,9 @@
 {
-    "Background_colour": [0, 167, 167],
+    "Background_colour": [
+        0,
+        167,
+        167
+    ],
     "Prompt_remove_option": true,
     "Auto_remove_option": false,
     "Spin": {
@@ -12,22 +16,42 @@
         "Scale": 1,
         "Height": 3,
         "Width": 15,
-        "Colour": [4, 115, 0]
+        "Colour": [
+            4,
+            115,
+            0
+        ]
     },
     "Option_editor": {
         "Box": {
             "Border_width": 3,
-            "Border_colour": [100, 100, 100],
-            "Foreground_colour": [125, 125, 125]
+            "Border_colour": [
+                100,
+                100,
+                100
+            ],
+            "Foreground_colour": [
+                125,
+                125,
+                125
+            ]
         },
         "Label": {
             "Text": "Options:",
             "Size": 30,
-            "Colour": [200, 200, 200]
+            "Colour": [
+                200,
+                200,
+                200
+            ]
         },
         "Text": {
             "Size": 25,
-            "Colour": [200, 200, 200]
+            "Colour": [
+                200,
+                200,
+                200
+            ]
         }
     },
     "Wheel": {
@@ -37,12 +61,20 @@
         "Shift_y": 100,
         "Text": {
             "Size": 50,
-            "Colour": [5, 5, 5],
-            "Radius_scale": 1.2 
+            "Colour": [
+                5,
+                5,
+                5
+            ],
+            "Radius_scale": 1.2
         }
     },
     "Pointer": {
-        "Colour": [112, 41, 99],
+        "Colour": [
+            112,
+            41,
+            99
+        ],
         "Relative_coordinates": {
             "Point_1": {
                 "x": 1.01,
@@ -84,6 +116,6 @@
             "Window": "//\\Icon\\Wheel_Of_Names_Icon.ico",
             "Open_explorer": "//\\Icon\\Windows_10_File_Explorer_icon.png",
             "Import": "//\\Icon\\Import_Icon.png"
-        } 
+        }
     }
 }

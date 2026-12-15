@@ -6,31 +6,8 @@
 import random
 import typing
 
-def RGBtoHex(r, g, b):
-    return "#%02x%02x%02x" % (r, g, b)
-
-def hexToRGB(hex):
-    hex = hex
-    hex = hex.lstrip("#")
-    return tuple(int(hex[i:i+2], 16) for i in (0, 2, 4))
-
-def randomRGB(rangeR: list[int]= [65, 200], rangeG: list[int]= [65, 200], rangeB: list[int]= [65, 200]) -> str:
-    '''
-    Randomly generates a colour and returns its hex value
-
-    :param: 
-    `rangeR` *range of possible red values*
-    :param: 
-    `rangeG` *range of possible green values*
-    :param: 
-    `rangeB` *range of possible blue values*
-    :return: 
-    hex of randomly generated RGB values
-    '''
-    r = random.randint(*rangeR)
-    g = random.randint(*rangeG)
-    b = random.randint(*rangeB)
-    return (r, g, b)
+from GlobalVariables import *
+from GlobalFunctions import *
 
 class Option:
     '''
@@ -38,8 +15,6 @@ class Option:
 
     Contains the `name`, `colour`, `angle`, and `index` of an option.
     '''
-
-
     name = ""
     colour_hex = ""
     angle_range = {
@@ -66,53 +41,30 @@ class Option:
                 self.colour_hex = colour
             elif type(colour) == list or type(colour) == tuple:
                 if len(colour) == 3:
-                    self.colour_hex = self.RGBtoHex(*colour)
+                    self.colour_hex = rgbToHex(*colour)
                 else:
                     raise Exception(IndexError(f"colour {colour} is not a valid colour. Colour must be  a str hex value or list/tuple RGB values, or None"))
             else:
                 raise Exception(TypeError(f"colour {colour} is not a valid colour. Colour must be str, list/tuple, or None"))
         else:
-            self.colour_hex = self.RGBtoHex(*self.randomRGB())
-
-    def RGBtoHex(self, r, g, b):
-        return RGBtoHex(r, g, b)
-
-    def hexToRGB(self, hex):
-        return hexToRGB(hex)
-
-
-    def randomRGB(self, rangeR: list[int]= [65, 200], rangeG: list[int]= [65, 200], rangeB: list[int]= [65, 200]) -> str:
-        '''
-        Randomly generates a colour and returns its hex value
-
-        :param: 
-        `rangeR` *range of possible red values*
-        :param: 
-        `rangeG` *range of possible green values*
-        :param: 
-        `rangeB` *range of possible blue values*
-        :return: 
-        hex of randomly generated RGB values
-        '''
-        return randomRGB(rangeR, rangeG, rangeB)
+            self.colour_hex = rgbToHex(*randomRGB())
 
     def fromDict(self, option: dict):
         self.name = list(option.keys())[0]
         self.angle_range = option[self.name].get("angle_range", self.angle_range)
-        colour = option[self.name]["colour"] or Option.randomRGB(Option)
-        self.colour_hex = Option.RGBtoHex(Option, *colour)
+        colour = option[self.name]["colour"] or randomRGB()
+        self.colour_hex = rgbToHex(*colour)
         return self
 
     def toDict(self):
         return {
             "name": self.name,
             "angle_range": self.angle_range,
-            "colour": self.hexToRGB(self.colour_hex)
+            "colour": hexToRGB(self.colour_hex)
         }
 
     def __repr__(self):
         return self.name
-
 
 class Options:
     '''
@@ -125,8 +77,6 @@ class Options:
 
     coloursRGB = []
     coloursHex = []
-
-
 
     def __init__(self, options: list | tuple [Option]= []):
         self.options = options
@@ -272,7 +222,7 @@ class Options:
                         "max": o.angle_range["max"],
                         "min": o.angle_range["min"]
                     },
-                    "colour": o.hexToRGB(o.colour_hex)
+                    "colour": hexToRGB(o.colour_hex)
                 }
              })
         return d
