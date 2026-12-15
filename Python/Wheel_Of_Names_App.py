@@ -843,7 +843,7 @@ class SpinningWheel():
         self.importOptionsWindow.draw()
         self.root.update()
         if self.importOptionsWindow.root.winfo_name() != self.root.focus_get().winfo_name():
-            self.importOptionsWindow.root.focusmodel
+            self.importOptionsWindow.root.focus_force()
 
 
     def importOptions(self, *args):
