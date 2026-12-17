@@ -28,6 +28,14 @@ global current_settings_path
 default_settings_path = f"{app_path}\\Data\\Wheel_Settings.json"
 current_settings_path = [readFromFile(settings_path_save).replace("//", app_path)]
 
+def closeApp(*roots: tk.CTk):
+    for r in roots:
+        try:
+            r.destroy()
+        except:
+            continue
+    quit()
+
 def loadSettings(root, settings_path: str= None) -> dict:
     current_settings_path[0] = settings_path or readFromFile(settings_path_save.replace("//", app_path)).replace("//", app_path)
     cur_settings_path = current_settings_path[0].replace("//", app_path)
@@ -49,14 +57,14 @@ def promptForNewSettings(root: tk.CTk):
     # Prompt user for new settings location
     message = boolBox(settings, "Something went wrong", "Failed to load settings.\nContinue to Load your own settings or let the app create a new settings file?",
                       wrap_buffer= 100, width= 275, height= 200, x= int(root.winfo_screenwidth() // 2), y= int(root.winfo_screenheight() // 2),
-                      yes= "Continue", no= "Cancel", onNo= [saveJson, [current_settings_path[0].replace("//", app_path), default_settings]]
-                      )
+                      yes= "Load", no= "Default", onNo= [saveJson, [current_settings_path[0].replace("//", app_path), default_settings]],
+                      onClose= [closeApp, [root]])
 
     message.draw()
     root.wait_window(message.root)
     new_settings_path= None
 
-    if message.lastClicked != "no":
+    if message.lastClicked == "yes":
         message.destroy()
         get_settings_path= tk.filedialog.askopenfilename(filetypes= [("json", ".json")], title= "Load settings", 
                                                         initialdir= app_path)
