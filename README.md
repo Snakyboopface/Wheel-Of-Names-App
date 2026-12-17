@@ -77,7 +77,7 @@ A relatively simple wheel of names app using Python and <a href="https://github.
 - Popup windows "snapping" back to previous positions/scales when attempting to move/scale them. <p>
       - **Temp fix** No known solution atm, if you find out please lmk or update this yourself.
 - BoolBox requiring restart to realize setting updates.
-      - **Temp fix** Restart after adjusting settings.
+      - **Temp fix** Restart after adjusting BoolBox/Popup settings.
 
 # Attributions
 <a href="https://commons.wikimedia.org/wiki/File:Windows_10_File_Explorer_icon.png">Microsoft</a>, Public domain, via Wikimedia Commons <p>
