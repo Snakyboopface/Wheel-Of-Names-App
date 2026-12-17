@@ -167,8 +167,3 @@ class ImportOptions:
                                           relheight= 0.25 * self.settings["Buttons"]["Scale"], 
                                           relx=0.51, rely= 0.95)
         
-
-
-
-if __name__ == "__main__":
-    pass
