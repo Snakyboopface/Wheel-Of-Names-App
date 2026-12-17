@@ -1,1 +1,1 @@
-C:/Users/trist/OneDrive/Documents/Python/Other/Having_fun/OBS Read From File/RollWheel/Final/Python/Data/Wheel_Settings.json
+//\Data\Wheel_Settings.json

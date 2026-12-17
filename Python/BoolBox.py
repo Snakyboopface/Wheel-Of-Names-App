@@ -35,8 +35,10 @@ class boolBox:
         self.yes = yes
         self.no = no
 
-        self.width = int(width * self.settings["Popups"]["Window_scale"]["x"])
-        self.height = int(height * self.settings["Popups"]["Window_scale"]["y"])
+        self.base_width = width
+        self.base_height = height
+        self.width = int(self.base_width * self.settings["Popups"]["Window_scale"]["x"])
+        self.height = int(self.base_height * self.settings["Popups"]["Window_scale"]["y"])
         self.x = x
         self.y = y
 
@@ -72,19 +74,21 @@ class boolBox:
 
         self.format_map = format_map or self.format_map
 
-        self.text = self.__formatText(text or self.text)
+        if self.format_map is not None:
+            self.text = self.__formatText(text or self.text)
+        else:
+            self.text = text or self.text
 
         self.no = no or self.no
         self.yes = yes or self.yes
         if width is not None:
-            self.width = int(width * self.settings["Popups"]["Window_scale"]["x"])
-        else: 
-            self.width = self.width
+            self.base_width = width
+
+        self.width = int(self.base_width * self.settings["Popups"]["Window_scale"]["x"])
 
         if height is not None:
-            self.height = int(height * self.settings["Popups"]["Window_scale"]["y"])
-        else:
-            self.height = self.height
+            self.base_height = height
+            self.height = int(self.base_height * self.settings["Popups"]["Window_scale"]["y"])
 
         self.x = x or self.x
         self.y = y or self.y
@@ -92,16 +96,13 @@ class boolBox:
         self.onNo = onNo or self.onNo
         self.onYes = onYes or self.onYes
 
-        try:
-            self.root.destroy()
-        except:
-            pass
-        else:
+        if self.isRootDrawn:
+            self.newRoot()
             self.draw()
 
     def __formatText(self, text: str):
         formatted_text = text
-        for k in list(self.format_map.keys):
+        for k in list(self.format_map.keys()):
             formatted_text = formatted_text.replace("{" + k + "}", self.format_map[k])
         return formatted_text
 
