@@ -72,11 +72,11 @@ A relatively simple wheel of names app using Python and <a href="https://github.
         - **`Open_explorer`** The path to the "Open file explorer" icon.
         - **`Import`** The path to the "Import" icon.
 ## Known Issues
-- ~~Import button in main window not auto-updating correctly.~~ <p> (Should be solved now)
+- ~~Import button in main window not auto-updating correctly.~~ (Should be solved now)<p> 
       ~~- **Temp fix** Hover over the button the forces it to update.~~ 
 - Popup windows "snapping" back to previous positions/scales when attempting to move/scale them. <p>
       - **Temp fix** No known solution atm, if you find out please lmk or update this yourself.
-- BoolBox requiring restart to realize setting updates.
+- BoolBox requiring restart to realize setting updates. <p> 
       - **Temp fix** Restart after adjusting BoolBox/Popup settings.
 
 # Attributions
