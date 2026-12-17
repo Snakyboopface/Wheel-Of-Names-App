@@ -72,10 +72,10 @@ A relatively simple wheel of names app using Python and <a href="https://github.
         - **`Open_explorer`** The path to the "Open file explorer" icon.
         - **`Import`** The path to the "Import" icon.
 ## Known Issues
-- ~~Import button in main window not auto-updating correctly. <p~~
-      ~~- **Fix** Hover over the button the force it to update.~~ (Should be fixed now)
+- ~~Import button in main window not auto-updating correctly.~~ <p> (Should be solved now)
+      ~~- **Temp fix** Hover over the button the forces it to update.~~ 
 - Popup windows "snapping" back to previous positions/scales when attempting to move/scale them. <p>
-      - **Fix** No known solution atm, if you find out please lmk or update this yourself.
+      - **Temp fix** No known solution atm, if you find out please lmk or update this yourself.
 
 # Attributions
 <a href="https://commons.wikimedia.org/wiki/File:Windows_10_File_Explorer_icon.png">Microsoft</a>, Public domain, via Wikimedia Commons <p>
