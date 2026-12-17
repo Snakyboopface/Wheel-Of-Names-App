@@ -18,7 +18,8 @@ class boolBox:
                  text:str = "",  wrap_buffer:int= -20, format_map:dict[str, typing.Any]= None, yes:str = "Yes", no:str = "No", 
                  width:int= 100, height:int= 100, x:int= 0, y:int= 0, closeOnClick= True,
                  onNo:typing.Union[typing.Callable[[typing.Any], typing.Any], None]= [None, None], 
-                 onYes:typing.Union[typing.Callable[[typing.Any], typing.Any], None]= [None, None]):
+                 onYes:typing.Union[typing.Callable[[typing.Any], typing.Any], None]= [None, None],
+                 onClose: typing.Union[typing.Callable[[typing.Any], typing.Any], None]= [None, None]):
         
         self.settings = settings
         self.title = title
@@ -45,6 +46,7 @@ class boolBox:
         self.closeOnClick = closeOnClick
         self.onNo = onNo
         self.onYes = onYes
+        self.onClose = onClose
 
         self.lastClicked = None
 
@@ -67,7 +69,8 @@ class boolBox:
                text:str = "", format_map:dict[str, typing.Any]= None, yes:str = "Yes", no:str = "No", 
                width:int= None, height:int= None, x:int= None, y:int= None, closeOnClick= True, 
                onNo: typing.Union[typing.Callable[[typing.Any], typing.Any], None]= [None, None], 
-               onYes: typing.Union[typing.Callable[[typing.Any], typing.Any], None]= [None, None]):
+               onYes: typing.Union[typing.Callable[[typing.Any], typing.Any], None]= [None, None],
+               onClose: typing.Union[typing.Callable[[typing.Any], typing.Any], None]= ["destroy", None]):
         
         self.settings = settings or self.settings
         self.title = title
@@ -95,6 +98,7 @@ class boolBox:
         self.closeOnClick = closeOnClick or self.closeOnClick
         self.onNo = onNo or self.onNo
         self.onYes = onYes or self.onYes
+        self.onClose = onClose or self.onClose
 
         if self.isRootDrawn:
             self.newRoot()
@@ -105,6 +109,20 @@ class boolBox:
         for k in list(self.format_map.keys()):
             formatted_text = formatted_text.replace("{" + k + "}", self.format_map[k])
         return formatted_text
+
+    def onCloseCommand(self):
+        self.lastClicked = "close"
+        if self.onClose[0] is not None or self.onClose[0] == "destroy":
+            if len(self.onClose) > 1:
+                self.onClose[0](*self.onClose[1])
+            else:
+                self.onClose[0]()
+        if self.closeOnClick:
+            try:
+                self.destroy()
+            except:
+                pass
+        return False
 
     def noCommand(self):
         self.lastClicked = "no"
@@ -148,7 +166,7 @@ class boolBox:
                                  wraplength= self.root.winfo_width()+self.wrap_buffer)
         self.label.pack()
 
-        self.root.protocol("WM_DELETE_WINDOW", self.noCommand)
+        self.root.protocol("WM_DELETE_WINDOW", self.onCloseCommand)
 
         self.yes_button = tk.CTkButton(self.root, text= self.yes, 
                                        font= ("arial", self.settings["Buttons"]["Text_size"]), 
