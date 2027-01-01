@@ -1,7 +1,7 @@
 '''
 :author: Snakyboopface-Tori
 :date: 2026-12-15
-:modified: 2026-12-15
+:modified: 2026-12-16
 '''
 
 import customtkinter as tk
@@ -23,6 +23,9 @@ class boolBox:
         
         self.settings = settings
         self.title = title
+
+        self.yesButtonColour = self.settings["Buttons"]["Colour"]
+        self.noButtonColour = self.settings["Buttons"]["Colour"]
 
         self.format_map = format_map
 
@@ -75,6 +78,9 @@ class boolBox:
         self.settings = settings or self.settings
         self.title = title
 
+        self.yesButtonColour = self.settings["Buttons"]["Colour"]
+        self.noButtonColour = self.settings["Buttons"]["Colour"]
+
         self.format_map = format_map or self.format_map
 
         if self.format_map is not None:
@@ -112,11 +118,14 @@ class boolBox:
 
     def onCloseCommand(self):
         self.lastClicked = "close"
-        if self.onClose[0] is not None or self.onClose[0] == "destroy":
-            if len(self.onClose) > 1:
-                self.onClose[0](*self.onClose[1])
+        if self.onClose[0] is not None:
+            if self.onClose[0] == "destroy":
+                self.destroy()
             else:
-                self.onClose[0]()
+                if len(self.onClose) > 1:
+                    self.onClose[0](*self.onClose[1])
+                else:
+                    self.onClose[0]()
         if self.closeOnClick:
             try:
                 self.destroy()
@@ -153,6 +162,8 @@ class boolBox:
         return True
 
     def draw(self):
+        self.update()
+
         if not self.isRootDrawn:
             self.newRoot()
         self.root.deiconify()
@@ -170,14 +181,14 @@ class boolBox:
 
         self.yes_button = tk.CTkButton(self.root, text= self.yes, 
                                        font= ("arial", self.settings["Buttons"]["Text_size"]), 
-                                       command= self.yesCommand, fg_color= rgbToHex(*self.settings["Buttons"]["Colour"]),
-                                       hover_color= rgbToHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)))
+                                       command= self.yesCommand, fg_color= rgbToHex(*self.yesButtonColour),
+                                       hover_color= rgbToHex(*adjustRGBValue(*self.yesButtonColour, 0.75)))
         self.yes_button.place_configure(in_= self.root, anchor= "e", relx= 0.5, rely= 0.85, relwidth= 0.4)
 
         self.no_button = tk.CTkButton(self.root,  text= self.no, 
                                       font= ("arial", self.settings["Buttons"]["Text_size"]), 
-                                      command= self.noCommand, fg_color= rgbToHex(*self.settings["Buttons"]["Colour"]),
-                                      hover_color= rgbToHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)))
+                                      command= self.noCommand, fg_color= rgbToHex(*self.noButtonColour),
+                                      hover_color= rgbToHex(*adjustRGBValue(*self.noButtonColour, 0.75)))
         self.no_button.place_configure(in_= self.root, anchor= "w", relx= 0.5, rely= 0.85, relwidth= 0.4)
 
         geometry = f"{self.width}x{self.height}+{self.x}+{self.y}"
