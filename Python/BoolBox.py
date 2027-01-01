@@ -1,7 +1,7 @@
 '''
 :author: Snakyboopface-Tori
 :date: 2026-12-15
-:modified: 2026-12-16
+:modified: 2026-01-01
 '''
 
 import customtkinter as tk
