@@ -1,5 +1,6 @@
 import json
 import random
+import customtkinter as tk
 
 from GlobalVariables import *
 
@@ -58,3 +59,10 @@ def adjustRGBValue(r: int, g: int, b: int, shift: float | int):
     b = int((b*shift)%256)
     return (r, g, b)
 
+def closeApp(*roots: tk.CTk):
+    for r in roots:
+        try:
+            r.destroy()
+        except:
+            continue
+    quit()

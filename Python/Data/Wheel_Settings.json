@@ -111,7 +111,7 @@
     },
     "Paths": {
         "Options": "//\\Data\\Wheel_Options.json",
-        "Output": "//\\Wheel_Result.txt",
+        "Output": "//\\Output\\Wheel_Result.txt",
         "Icons": {
             "Window": "//\\Icon\\Wheel_Of_Names_Icon.ico",
             "Open_explorer": "//\\Icon\\Windows_10_File_Explorer_icon.png",

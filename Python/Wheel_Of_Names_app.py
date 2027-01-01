@@ -1,14 +1,12 @@
 '''
 :author: Snakyboopface-Tori
 :date: 2026-11-19
-:modified: 2026-12-15
+:modified: 2026-12-16
 
 Wheel of names game.
 '''
 
 # Imports
-import pprint
-
 import customtkinter as tk
 import random
 import math
@@ -28,37 +26,37 @@ global current_settings_path
 default_settings_path = f"{app_path}\\Data\\Wheel_Settings.json"
 current_settings_path = [readFromFile(settings_path_save).replace("//", app_path)]
 
-def closeApp(*roots: tk.CTk):
-    for r in roots:
-        try:
-            r.destroy()
-        except:
-            continue
-    quit()
-
-def loadSettings(root, settings_path: str= None) -> dict:
+def loadSettings(root: tk.CTk, settings_path: str= None, alternative_settings: dict | None= None) -> dict:
     current_settings_path[0] = settings_path or readFromFile(settings_path_save.replace("//", app_path)).replace("//", app_path)
     cur_settings_path = current_settings_path[0].replace("//", app_path)
-    settings = default_settings
+
     # Checks if settings exist
     if os.path.isfile(cur_settings_path):
         settings = loadJson(cur_settings_path)
     else:
         # If settings path doesn't exist
         cur_settings_path = promptForNewSettings(root)
-        settings = loadSettings(root, settings_path= cur_settings_path)
+        settings = loadSettings(root, settings_path= cur_settings_path, alternative_settings= alternative_settings)
         current_settings_path[0] = cur_settings_path
     return settings
 
-def promptForNewSettings(root: tk.CTk):
-    settings = default_settings
+def promptForNewSettings(root: tk.CTk, alternative_settings: dict | None= None):
+    settings = alternative_settings or default_settings 
     root.iconbitmap(settings["Paths"]["Icons"]["Window"].replace("//", app_path))
+
+    print(alternative_settings, "alternative_settings")
+
+    on_no = [saveJson, [current_settings_path[0].replace("//", app_path), default_settings]]
+    if alternative_settings is not None:
+        on_close = on_no
+    else:
+        on_close = [closeApp, [root]]
 
     # Prompt user for new settings location
     message = boolBox(settings, "Something went wrong", "Failed to load settings.\nContinue to Load your own settings or let the app create a new settings file?",
                       wrap_buffer= 100, width= 275, height= 200, x= int(root.winfo_screenwidth() // 2), y= int(root.winfo_screenheight() // 2),
-                      yes= "Load", no= "Default", onNo= [saveJson, [current_settings_path[0].replace("//", app_path), default_settings]],
-                      onClose= [closeApp, [root]])
+                      yes= "Load", no= "Default", onNo= on_no,
+                      onClose= on_close)
 
     message.draw()
     root.wait_window(message.root)
@@ -708,8 +706,12 @@ class SpinningWheel():
             current_focus = current_focus.winfo_name()
             if current_focus != "tk":
                 for w in list(self.widgets.keys()):
-                    if self.widgets[w].winfo_name() == current_focus:
-                        isInFocus = True
+                    try:
+                        if self.widgets[w].winfo_name() == current_focus:
+                            isInFocus = True
+                            return isInFocus
+                    except:
+                        isInFocus = False
                         return isInFocus
             else:
                 isInFocus = True
@@ -761,18 +763,21 @@ class SpinningWheel():
             self.createImportOptionsWindow()
 
     def spinFromButton(self, *args):
-        self.wheel.spin(self.finalize_spin)
+        self.spinning = True
+        self.start_spin()
 
     def spinFromHotKey(self, *args):
         curFocus = str(self.root.focus_get())
         if curFocus == ".!ctkcanvas" or curFocus == ".":
-            self.wheel.spin(self.finalize_spin)
+            self.start_spin()
 
     def reloadFromHotKey(self, *args):
-        curFocus = str(self.root.focus_get())
-        if curFocus == ".!ctkcanvas" or curFocus == "." and self.isUpdating is False:
-            self.update(force_redraw= True)
-            self.root.focus_set()
+        print("UpdateFromHotkey, is spinning: ", self.spinning)
+        if not self.spinning:
+            curFocus = str(self.root.focus_get())
+            if curFocus == ".!ctkcanvas" or curFocus == "." and self.isUpdating is False:
+                self.update(force_redraw= True)
+                self.root.focus_set()
 
     def onDestroyAdd(self, event):
         self.isAddWindowOpen = False
@@ -795,12 +800,13 @@ class SpinningWheel():
         # Checks if in focus or if should update when not in focus
         current_focus = self.root.focus_get()
         if current_focus not in [".", None] or self.settings["Auto_updates"]["When_not_focused"] is True:
-            # load settings
+
             old_settings = self.settings
 
             # Prevents crashes when trying to update when settings are being updated
             try:
-                new_settings = loadSettings(self.root)
+                # load settings
+                new_settings = loadSettings(self.root, alternative_settings= old_settings)
             except:
                 new_settings = old_settings
 
@@ -812,7 +818,7 @@ class SpinningWheel():
                 if old_settings["Background_colour"] != self.settings["Background_colour"]:
                     self.canvas.config(background= rgbToHex(*self.settings["Background_colour"]))
 
-                    self.widgets.update({self.canvas.winfo_id(), self.importButton})
+                    self.widgets.update({self.canvas.winfo_id(): self.importButton})
 
                 # update buttons
                 if old_settings["Buttons"] != self.settings["Buttons"]:
@@ -821,7 +827,7 @@ class SpinningWheel():
                     self.spin_button.configure(height=self.settings["Buttons"]["Height"], width=self.settings["Buttons"]["Width"], 
                                                font= ("Arial", self.settings["Buttons"]["Text_size"]), bg_color= "transparent")
 
-                    self.widgets.update({self.spin_button.winfo_id(), self.importButton})
+                    self.widgets.update({self.spin_button.winfo_id(): self.importButton})
 
                     self.importIconDark = PIL.Image.open(self.settings["Paths"]["Icons"]["Import"].replace("//", app_path))
                     self.importIconLight = self.invertIcon(self.importIconDark)
@@ -838,7 +844,7 @@ class SpinningWheel():
                                                       relwidth= 0.05 * self.settings["Buttons"]["Scale"])
                     self.importButton.configure(bg_color= "transparent", fg_color= rgbToHex(*self.settings["Buttons"]["Colour"]))
 
-                    self.widgets.update({self.importButton.winfo_id(), self.importButton})
+                    self.widgets.update({self.importButton.winfo_id(): self.importButton})
 
                 # Update options list
                 self.optionsBox.update(settings= self.settings)
@@ -904,7 +910,10 @@ class SpinningWheel():
         self.root.after(self.settings["Auto_updates"]["Main"], self.autoUpdate)
     
     def saveResult(self, path: str, result: str):
-        with open(path, "a") as f:
+        outPath = path[0:path.rfind("\\")]
+        if not os.path.isdir(outPath):
+            os.mkdir(outPath)
+        with open(path, "w") as f:
             f.truncate(0)
             f.write(result)
     
@@ -933,6 +942,7 @@ class SpinningWheel():
         self.bboxToRemove.root.focus_force()
 
     def finalize_spin(self):
+        self.spinning = False
         selection_i = self.wheel.selection_index
         selection = self.options.get(self.wheel.selection_index)
 
