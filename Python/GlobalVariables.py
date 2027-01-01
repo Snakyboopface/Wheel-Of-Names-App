@@ -99,3 +99,43 @@ default_settings = {
         } 
     }
 }
+
+'''Default text dir'''
+default_text_dir = {
+    "MainWindow": {
+        "Title": "Spin Wheel",
+        "SpinButton": "Spin",
+        "OptionsBoxLabel": "Options"
+    },
+
+    "PromptRemove": {
+        "Title": "Remove?",
+        "Text": "Would you like to remove: '{option}'?",
+        "YesButton": "Yes",
+        "NoButton": "No"
+    },
+
+    "ImportOptions": {
+        "Popup": {
+            "Title": "Import Options",
+            "YesButton": "Import",
+            "NoButton": "Cancel",
+            "TempText": "Path to file..."
+        },
+        "FileDialog": {
+            "Title": "Import Options"
+        }
+    },
+
+    "PromptForSettings": {
+        "BoolBox": {
+            "Title": "Something went wrong",
+            "Text": "Failed to load settings.\nContinue to Load your own settings or let the app create a new settings file?",
+            "YesButton": "Load",
+            "NoButton": "Default"
+        },
+        "FileDialog": {
+            "Title": "Load Settings"
+        }
+    }
+}

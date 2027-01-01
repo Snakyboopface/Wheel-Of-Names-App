@@ -19,10 +19,13 @@ class ImportOptions:
     def __init__(self, settings: dict, title: str= "Import Options", import_label: str= "Import", cancel_label: str= "Cancel",
                  width: int= 100, height: int= 100, 
                  x: int= 0, y: int= 0, 
-                 onImport: dict[str, typing.Callable[[typing.Any], typing.Any] | list | dict]= None):
+                 onImport: dict[str, typing.Callable[[typing.Any], typing.Any] | list | dict]= None, temp_text= "Path to file..", file_dialog_title= "Import Options"):
+        
         self.settings = settings
 
         self.title = title
+
+        self.file_dialog_title = file_dialog_title
 
         self.width = int(width * self.settings['Popups']['Window_scale']['x'] * 1.15)
         self.height = int(height * self.settings['Popups']['Window_scale']['y'] * 1.15)
@@ -36,6 +39,8 @@ class ImportOptions:
 
         self.import_label = import_label
         self.cancel_label = cancel_label
+
+        self.temp_text = temp_text
 
         # Root
         self.isRootDrawn = False
@@ -63,6 +68,18 @@ class ImportOptions:
             return True
         else:
             return False
+
+    def destroy(self):
+        self.root.destroy()
+        self.isRootDrawn = False
+
+    def newRoot(self):
+        if self.isRootDrawn:
+            self.destroy()
+        self.isRootDrawn = False
+        self.root = tk.CTkToplevel()
+        self.root.withdraw()
+
 
     def createImportButton(self):
         if self.isImportButtonDrawn:
@@ -106,7 +123,7 @@ class ImportOptions:
         self.deleteAll()
 
     def fromExplorer(self, *args):
-        self.path = tk.filedialog.askopenfilename(filetypes= [("json", ".json")], initialdir= app_path, title= "Import Options")
+        self.path = tk.filedialog.askopenfilename(filetypes= [("json", ".json")], initialdir= app_path, title= self.file_dialog_title)
         self.entryBox.delete(0, len(self.entryBox.get()))
         self.entryBox.update()
         self.entryBox.insert(0, self.path)
@@ -120,7 +137,7 @@ class ImportOptions:
         if self.isEntryDrawn:
             self.deleteEntry()
         self.isEntryDrawn = True
-        return tk.CTkEntry(master= self.root, placeholder_text= "Path to file...")
+        return tk.CTkEntry(master= self.root, placeholder_text= self.temp_text)
 
     def deleteAll(self):
         self.root.destroy()

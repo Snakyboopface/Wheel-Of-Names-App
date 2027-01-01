@@ -1,7 +1,7 @@
 '''
 :author: Snakyboopface-Tori
 :date: 2026-11-19
-:modified: 2026-01-01
+:modified: 2027-01-01
 
 Wheel of names game.
 '''
@@ -53,10 +53,10 @@ def promptForNewSettings(root: tk.CTk, alternative_settings: dict | None= None):
         on_close = [closeApp, [root]]
 
     # Prompt user for new settings location
-    message = boolBox(settings, "Something went wrong", "Failed to load settings.\nContinue to Load your own settings or let the app create a new settings file?",
+    message = boolBox(settings, text_dir["PromptForSettings"]["BoolBox"]["Title"], text_dir["PromptForSettings"]["BoolBox"]["Text"],
                       wrap_buffer= 100, width= 275, height= 200, x= int(root.winfo_screenwidth() // 2), y= int(root.winfo_screenheight() // 2),
-                      yes= "Load", no= "Default", onNo= on_no,
-                      onClose= on_close)
+                      yes= text_dir["PromptForSettings"]["BoolBox"]["YesButton"], no= text_dir["PromptForSettings"]["BoolBox"]["NoButton"], 
+                      onNo= on_no, onClose= on_close)
 
     message.draw()
     root.wait_window(message.root)
@@ -64,7 +64,8 @@ def promptForNewSettings(root: tk.CTk, alternative_settings: dict | None= None):
 
     if message.lastClicked == "yes":
         message.destroy()
-        get_settings_path= tk.filedialog.askopenfilename(filetypes= [("json", ".json")], title= "Load settings", 
+        get_settings_path= tk.filedialog.askopenfilename(filetypes= [("json", ".json")], 
+                                                         title= text_dir["PromptForSettings"]["FileDialog"]["Title"], 
                                                         initialdir= app_path)
         if os.path.exists(get_settings_path):
             if os.path.isfile(get_settings_path):
@@ -658,7 +659,7 @@ class SpinningWheel():
 
         '''Buttons'''
         # Button to spin wheel
-        self.spin_button = tk.CTkButton(self.canvas, text="Spin the Wheel", font= ("Arial", self.settings["Buttons"]["Text_size"]), 
+        self.spin_button = tk.CTkButton(self.canvas, text=text_dir["MainWindow"]["SpinButton"], font= ("Arial", self.settings["Buttons"]["Text_size"]), 
                                         corner_radius= 10, command=self.spinFromButton, 
                                         fg_color= rgbToHex(*self.settings["Buttons"]["Colour"]),
                                         hover_color= rgbToHex(*adjustRGBValue(*self.settings["Buttons"]["Colour"], 0.75)), bg_color= "transparent")
@@ -693,7 +694,8 @@ class SpinningWheel():
         self.widgets.update({self.importButton.winfo_id(): self.importButton})
 
         self.bboxToRemove = boolBox(self.settings, height= self.screen_height//10, width= self.screen_width//7,
-                            x= self.screen_width // 2, y= self.screen_height//2)
+                            x= self.screen_width // 2, y= self.screen_height//2, 
+                            yes= text_dir["PromptRemove"]["YesButton"], no= text_dir["PromptRemove"]["NoButton"])
 
         self.isUpdating = False
 
@@ -746,7 +748,12 @@ class SpinningWheel():
                                                                "callable": self.updateOptions, 
                                                                "kwargs": {
                                                                    "update_all": True,
-                                                                   }})
+                                                                   }},
+                                                            title= text_dir["ImportOptions"]["Popup"]["Title"],
+                                                            import_label= text_dir["ImportOptions"]["Popup"]["YesButton"],
+                                                            cancel_label= text_dir["ImportOptions"]["Popup"]["NoButton"],
+                                                            temp_text= text_dir["ImportOptions"]["Popup"]["TempText"],
+                                                            file_dialog_title= text_dir["ImportOptions"]["FileDialog"]["Title"])
         self.importOptionsWindow.draw()
         self.root.update()
         if self.importOptionsWindow.root.winfo_name() != self.root.focus_get().winfo_name():
@@ -756,14 +763,18 @@ class SpinningWheel():
     def importOptions(self, *args):
         if self.importOptionsWindow is not None:
             if self.importOptionsWindow.isRootDrawn:
-                self.importOptionsWindow.root.focus_force()
+                try:
+                    self.importOptionsWindow.root.focus_force()
+                except:
+                    self.importOptionsWindow.newRoot()
+                    self.importOptions()
+
             else:
                 self.createImportOptionsWindow()
         else:
             self.createImportOptionsWindow()
 
     def spinFromButton(self, *args):
-        self.spinning = True
         self.start_spin()
 
     def spinFromHotKey(self, *args):
@@ -949,7 +960,7 @@ class SpinningWheel():
         self.saveResult(self.settings["Paths"]["Output"].replace("//", app_path), selection.name)
 
         if self.settings["Prompt_remove_option"] is True and self.settings["Auto_remove_option"] is False:
-            self.ask_question(self.remove_from_wheel, f'Would you like to remove: "{self.options.get(selection_i).name}"')
+            self.ask_question(self.remove_from_wheel, text_dir["PromptRemove"]["Text"].format(option= self.options.get(selection_i).name))
         elif self.settings["Auto_remove_option"]:
             self.remove_from_wheel()
 
@@ -975,7 +986,15 @@ if __name__ == "__main__":
     #time.sleep(25)
     #root.geometry(f"{screen_width}x{screen_height}+{0}+{0}")
 
-    root.title("Spin Wheel")
+
+    text_dir = {}
+    try:
+        text_dir = loadJson(f"{app_path}\\Data\\Text.json")
+    except:
+        text_dir = default_text_dir
+        saveJson(f"{app_path}\\Data\\Text.json", text_dir)
+
+    root.title(text_dir["MainWindow"]["Title"])
 
     settings = loadSettings(root)
 
